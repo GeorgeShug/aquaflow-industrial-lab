@@ -40,3 +40,33 @@ Python 3.12, sem dependências externas.
 Todos os parâmetros são fictícios e educacionais.
 O projeto não controla equipamentos reais nem substitui
 sistemas industriais de proteção e segurança.
+
+## Controle automatico v2
+
+- Controlador orientado a objetos.
+- Histerese entre 30% e 80%.
+- Intertravamento por nivel critico de 95%.
+- Reset condicionado ao nivel.
+- Modelo fisico de reservatorio de 100 litros.
+- Vazoes de entrada e saida em litros por minuto.
+- Amostragem virtual de 10 segundos.
+- Correcao de imprecisoes numericas.
+- Nove testes automatizados aprovados.
+
+### Executar o controle automatico
+
+    python3 controle_auto.py
+
+### Executar os testes
+
+    python3 -m unittest -v
+
+### Validacao do ciclo automatico
+
+- 120 ciclos em 20 minutos simulados.
+- Partida aos 30%.
+- Parada aos 80%.
+- Ciclo completo de 15 minutos.
+
+Simulacao exclusivamente educacional, sem conexao
+com equipamentos industriais reais.
