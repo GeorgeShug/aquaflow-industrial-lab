@@ -1,59 +1,40 @@
-NIVEL_MINIMO = 30
-NIVEL_MAXIMO = 80
-NIVEL_CRITICO = 95
+from controlador import Controlador
 
-nivel = 40.0
-bomba_ligada = False
-bloqueio = False
 
-print("AquaFlow - Controle Automatico")
-print("Comandos: passo, reset, sair")
+def main():
+    c = Controlador()
 
-while True:
-    estado = "LIGADA" if bomba_ligada else "DESLIGADA"
+    print("AquaFlow - Controle Automatico")
+    print("Comandos: passo, reset, sair")
 
-    print(f"\nNivel: {nivel:.1f}%")
-    print(f"Bomba: {estado} | Bloqueio: {bloqueio}")
+    while True:
+        estado = "LIGADA" if c.bomba_ligada else "DESLIGADA"
 
-    comando = input("Operador > ").strip().lower()
+        print(f"\nNivel: {c.nivel:.1f}%")
+        print(f"Bomba: {estado} | Bloqueio: {c.bloqueio}")
 
-    if comando == "passo":
+        comando = input("Operador > ").strip().lower()
 
-        if bloqueio or nivel >= NIVEL_CRITICO:
-            bomba_ligada = False
-            bloqueio = True
+        if comando == "passo":
+            c.passo()
+            if c.bloqueio:
+                print("ALARME: Intertravamento ativo!")
 
-        elif nivel <= NIVEL_MINIMO:
-            bomba_ligada = True
+        elif comando == "reset":
+            if c.reset():
+                print("Bloqueio liberado.")
+            else:
+                print("Nivel ainda elevado.")
 
-        elif nivel >= NIVEL_MAXIMO:
-            bomba_ligada = False
+        elif comando == "sair":
+            break
 
-        entrada = 15 if bomba_ligada else 0
-        saida = 5
-
-        nivel = max(0, min(100, nivel + entrada - saida))
-
-        if nivel >= NIVEL_CRITICO:
-            bomba_ligada = False
-            bloqueio = True
-            print("ALARME: Nivel critico!")
-
-        elif nivel >= NIVEL_MAXIMO:
-            bomba_ligada = False
-
-        elif nivel <= NIVEL_MINIMO and not bloqueio:
-            bomba_ligada = True
-
-    elif comando == "reset":
-        if nivel < NIVEL_CRITICO:
-            bloqueio = False
-            print("Bloqueio liberado.")
         else:
-            print("Nivel ainda elevado.")
+            print("Comando desconhecido.")
 
-    elif comando == "sair":
-        break
 
-    else:
-        print("Comando desconhecido.")
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nSimulacao encerrada.")
