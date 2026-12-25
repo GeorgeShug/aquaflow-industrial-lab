@@ -30,6 +30,7 @@ control, REST telemetry and a web-based supervisory dashboard.
 - Conditional reset.
 - REST telemetry API.
 - SCADA-inspired web dashboard.
+- Industrial alarm and event history with PostgreSQL persistence.
 - Persistent telemetry history and browser session recovery.
 - Graceful degradation and recovery during database outages.
 - Dynamic process visualization.
@@ -118,6 +119,10 @@ environment variable, defaulting to http://127.0.0.1:8001.
 
 See the [Telemetry Persistence Guide](docs/telemetry-persistence.md).
 
+## Industrial Alarms and Events
+
+See the [Industrial Events Guide](docs/industrial-events.md).
+
 ## Automated Validation
 
 Backend tests, from the repository root:
@@ -130,7 +135,7 @@ Frontend validation:
     npm run lint
     npm run build
 
-- 27 backend tests and 4 PostgreSQL integration tests passed locally.
+- 48 backend tests and 7 PostgreSQL integration tests passed locally (55 total).
 - ESLint validation passed.
 - Production build passed.
 - GitHub Actions validation passed.
@@ -147,7 +152,8 @@ Frontend validation:
 - [x] Automated PostgreSQL integration tests
 - [x] Continuous Integration
 - [ ] Advanced trend charts
-- [ ] Alarm and event history
+- [x] Alarm and event history
+- [ ] Alarm acknowledgement and simulated fault scenarios
 - [x] PostgreSQL persistence via REST API
 - [x] Dashboard integration with persistent history
 - [ ] Docker Compose

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { createSession, readSession, rememberSession } from "./simulation-session";
+import EventPanel from "./event-panel";
 
 type Telemetria = {
   tempo_s: number;
@@ -345,6 +346,14 @@ export default function Home() {
             <span>{dados?.tempo_s ?? 0} s</span>
           </div>
         </section>
+
+        {simulationId && (
+          <EventPanel
+            key={simulationId}
+            simulationId={simulationId}
+            passos={dados ? Math.floor(dados.tempo_s / 10) : null}
+          />
+        )}
 
         <footer className="flex flex-wrap justify-between border-t border-slate-700 py-4 text-xs text-slate-400">
           <span>AquaFlow Industrial Lab · v0.3.0</span>

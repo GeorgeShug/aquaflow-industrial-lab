@@ -28,7 +28,7 @@ Check its health:
 
     sudo docker compose ps
 
-Apply the database migration:
+Apply the database migrations:
 
     sudo docker compose exec -T db psql -U aquaflow -d aquaflow -v ON_ERROR_STOP=1 < database/migrations/001_create_telemetry_samples.sql
 
@@ -133,7 +133,7 @@ AQUAFLOW_RUN_DB_TESTS=1 and requires the dedicated
 aquaflow_test database.
 
 GitHub Actions includes a separate PostgreSQL integration
-job that starts the database, applies the SQL migration,
+job that starts the database, applies the SQL migrations,
 runs the tests and removes the test environment.
 
 ### Running Integration Tests Locally
@@ -143,9 +143,10 @@ the dedicated test database:
 
     sudo docker compose -p aquaflow-test -f compose.test.yml up -d --wait
 
-Apply the database migration:
+Apply the database migrations:
 
     sudo docker compose -p aquaflow-test -f compose.test.yml exec -T db-test psql -U aquaflow_test -d aquaflow_test -v ON_ERROR_STOP=1 < database/migrations/001_create_telemetry_samples.sql
+    sudo docker compose -p aquaflow-test -f compose.test.yml exec -T db-test psql -U aquaflow_test -d aquaflow_test -v ON_ERROR_STOP=1 < database/migrations/002_create_industrial_events.sql
 
 Run the integration tests:
 
