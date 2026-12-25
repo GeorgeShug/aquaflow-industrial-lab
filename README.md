@@ -30,6 +30,8 @@ control, REST telemetry and a web-based supervisory dashboard.
 - Conditional reset.
 - REST telemetry API.
 - SCADA-inspired web dashboard.
+- Persistent telemetry history and browser session recovery.
+- Graceful degradation and recovery during database outages.
 - Dynamic process visualization.
 - Level trend chart with recent telemetry samples.
 - Automated backend tests.
@@ -142,10 +144,10 @@ Frontend validation:
 - [x] Supervisory dashboard
 - [x] Automated backend tests
 - [x] Continuous Integration
-- [ ] Persistent telemetry history and advanced trend charts
+- [ ] Advanced trend charts
 - [ ] Alarm and event history
 - [x] PostgreSQL persistence via REST API
-- [ ] Dashboard integration with persistent history
+- [x] Dashboard integration with persistent history
 - [ ] Docker Compose
 - [ ] Virtual PLC integration
 - [ ] Ladder and Structured Text

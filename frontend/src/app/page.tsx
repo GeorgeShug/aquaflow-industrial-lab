@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { createSession, readSession, rememberSession } from "./simulation-session";
+
 type Telemetria = {
   tempo_s: number;
   nivel_pct: number;
@@ -26,6 +28,10 @@ export default function Home() {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [historico, setHistorico] = useState<Telemetria[]>([]);
   const [repetir, setRepetir] = useState(0);
+  const [simulationId, setSimulationId] = useState<string | null>(null);
+  const [persistencia, setPersistencia] = useState<
+    "consultando" | "gravando" | "salva" | "indisponivel"
+  >("consultando");
 
   const atual = resultado?.passo === passos ? resultado : null;
   const dados = resultado?.dados ?? null;
@@ -33,6 +39,51 @@ export default function Home() {
   const nivel = dados?.nivel_pct ?? 0;
 
   useEffect(() => {
+    const controller = new AbortController();
+    const session = readSession();
+
+    async function restaurar() {
+      let passo = session.passos;
+
+      try {
+        const response = await fetch(
+          `/api/telemetry/history?simulation_id=${session.id}&limit=60`,
+          { signal: controller.signal, cache: "no-store" },
+        );
+
+        if (!response.ok) throw new Error("Historico indisponivel");
+
+        const data: { samples: Telemetria[] } = await response.json();
+
+        if (controller.signal.aborted) return;
+
+        const samples = data.samples;
+        const ultimo = samples.at(-1);
+
+        passo = Math.max(
+          passo,
+          Math.min(720, Math.floor((ultimo?.tempo_s ?? 0) / 10)),
+        );
+
+        setHistorico(samples.slice(-60));
+      } catch {
+        if (controller.signal.aborted) return;
+        setPersistencia("indisponivel");
+      }
+
+      rememberSession({ id: session.id, passos: passo });
+      setPassos(passo);
+      setSimulationId(session.id);
+    }
+
+    void restaurar();
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!simulationId) return;
+
     const controller = new AbortController();
 
     fetch(`/api/telemetry?passos=${passos}`, {
@@ -52,6 +103,35 @@ export default function Home() {
           ...h.filter((item) => item.tempo_s < d.tempo_s),
           d,
         ].slice(-60));
+
+        rememberSession({ id: simulationId, passos });
+
+        setPersistencia((status) =>
+          status === "consultando" ? "gravando" : status
+        );
+
+        void fetch("/api/telemetry/samples", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            simulation_id: simulationId,
+            passos,
+          }),
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("Persistencia indisponivel");
+            }
+
+            if (!controller.signal.aborted) {
+              setPersistencia("salva");
+            }
+          })
+          .catch(() => {
+            if (!controller.signal.aborted) {
+              setPersistencia("indisponivel");
+            }
+          });
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -61,7 +141,7 @@ export default function Home() {
       });
 
     return () => controller.abort();
-  }, [passos, repetir]);
+  }, [passos, repetir, simulationId]);
 
   useEffect(() => {
     if (!executando || !atual?.dados || atual.erro || passos >= 720) return;
@@ -74,6 +154,10 @@ export default function Home() {
   }, [executando, atual, passos]);
 
   function reiniciar() {
+    const session = createSession();
+    rememberSession(session);
+    setSimulationId(session.id);
+    setPersistencia("consultando");
     setExecutando(false);
     setPassos(0);
     setHistorico([]);
@@ -111,6 +195,18 @@ export default function Home() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
           <span>AMBIENTE EXCLUSIVAMENTE SIMULADO</span>
+
+          <span className={persistencia === "indisponivel" ? "text-amber-400" : "text-cyan-300"}>
+            {persistencia === "salva"
+              ? "PERSISTÊNCIA ATIVA"
+              : persistencia === "indisponivel"
+                ? "PERSISTÊNCIA INDISPONÍVEL"
+                : "CONECTANDO HISTÓRICO"}
+          </span>
+
+          <span title={simulationId ?? undefined}>
+            SESSÃO: {simulationId?.slice(0, 8) ?? "—"}
+          </span>
           <span>
             TEMPO VIRTUAL: {dados?.tempo_s ?? "—"} s
           </span>
