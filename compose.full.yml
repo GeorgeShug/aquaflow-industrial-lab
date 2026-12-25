@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aquaflow
+      POSTGRES_USER: aquaflow
+      POSTGRES_PASSWORD: ${AQUAFLOW_DB_PASSWORD:?Set database password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U aquaflow -d aquaflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    image: aquaflow-backend:local
+    build:
+      context: .
+    environment:
+      AQUAFLOW_DB_HOST: db
+      AQUAFLOW_DB_PORT: '5432'
+      AQUAFLOW_DB_NAME: aquaflow
+      AQUAFLOW_DB_USER: aquaflow
+      AQUAFLOW_DB_PASSWORD: ${AQUAFLOW_DB_PASSWORD:?Set database password}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    image: aquaflow-frontend:local
+    build:
+      context: ./frontend
+    environment:
+      AQUAFLOW_API_URL: http://api:8001
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "node", "-e", 'fetch("http://127.0.0.1:3000/api/telemetry?passos=0").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  postgres_data:

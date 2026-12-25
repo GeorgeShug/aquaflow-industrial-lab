@@ -38,6 +38,7 @@ control, REST telemetry and a web-based supervisory dashboard.
 - Automated backend tests.
 - Automated integration tests with a real PostgreSQL database.
 - Continuous Integration with GitHub Actions.
+- Full-stack Docker deployment with isolated networking and persistent storage.
 
 ## Architecture
 
@@ -115,6 +116,10 @@ environment variable, defaulting to http://127.0.0.1:8001.
     python3 controle.py
     python3 controle_auto.py
 
+## Full Docker Stack
+
+See the [Docker Deployment Guide](docs/docker-deployment.md).
+
 ## Database Persistence
 
 See the [Telemetry Persistence Guide](docs/telemetry-persistence.md).
@@ -156,7 +161,7 @@ Frontend validation:
 - [ ] Alarm acknowledgement and simulated fault scenarios
 - [x] PostgreSQL persistence via REST API
 - [x] Dashboard integration with persistent history
-- [ ] Docker Compose
+- [x] Docker Compose full-stack deployment
 - [ ] Virtual PLC integration
 - [ ] Ladder and Structured Text
 - [ ] Modbus TCP
