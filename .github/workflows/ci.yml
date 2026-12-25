@@ -58,3 +58,43 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  database-integration:
+    name: PostgreSQL Integration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Start test database
+        run: docker compose -p aquaflow-test -f compose.test.yml up -d --wait
+
+      - name: Apply database migration
+        run: |
+          docker compose -p aquaflow-test -f compose.test.yml exec -T db-test \
+            psql -U aquaflow_test -d aquaflow_test -v ON_ERROR_STOP=1 \
+            < database/migrations/001_create_telemetry_samples.sql
+
+      - name: Run PostgreSQL integration tests
+        env:
+          AQUAFLOW_RUN_DB_TESTS: '1'
+          AQUAFLOW_DB_HOST: '127.0.0.1'
+          AQUAFLOW_DB_PORT: '5434'
+          AQUAFLOW_DB_NAME: aquaflow_test
+          AQUAFLOW_DB_USER: aquaflow_test
+          AQUAFLOW_DB_PASSWORD: aquaflow_test_local
+        run: python -m unittest test_postgresql_integration -v
+
+      - name: Stop test database
+        if: always()
+        run: docker compose -p aquaflow-test -f compose.test.yml down
