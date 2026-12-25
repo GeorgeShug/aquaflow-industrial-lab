@@ -111,6 +111,10 @@ environment variable, defaulting to http://127.0.0.1:8001.
     python3 controle.py
     python3 controle_auto.py
 
+## Database Persistence
+
+See the [Telemetry Persistence Guide](docs/telemetry-persistence.md).
+
 ## Automated Validation
 
 Backend tests, from the repository root:
@@ -123,7 +127,7 @@ Frontend validation:
     npm run lint
     npm run build
 
-- 16 backend tests passed.
+- 27 backend tests passed.
 - ESLint validation passed.
 - Production build passed.
 - GitHub Actions validation passed.
@@ -140,7 +144,8 @@ Frontend validation:
 - [x] Continuous Integration
 - [ ] Persistent telemetry history and advanced trend charts
 - [ ] Alarm and event history
-- [ ] Database persistence
+- [x] PostgreSQL persistence via REST API
+- [ ] Dashboard integration with persistent history
 - [ ] Docker Compose
 - [ ] Virtual PLC integration
 - [ ] Ladder and Structured Text

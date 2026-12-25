@@ -1,4 +1,9 @@
-from fastapi import FastAPI, Query
+from uuid import UUID
+
+import psycopg
+from fastapi import FastAPI, Query, HTTPException, Response
+from pydantic import BaseModel, Field
+from telemetry_repository import save_sample, list_samples
 from controlador import Controlador
 from processo import CAPACIDADE, VAZAO_ENTRADA, VAZAO_SAIDA
 
@@ -38,4 +43,51 @@ def telemetry(passos: int = Query(default=0, ge=0, le=720)):
         "bloqueio": c.bloqueio,
         "modo": "automatico",
         "simulacao": True,
+    }
+
+
+class TelemetryCapture(BaseModel):
+    simulation_id: UUID
+    passos: int = Field(default=0, ge=0, le=720)
+
+
+@app.post("/api/telemetry/samples")
+def record_telemetry(payload: TelemetryCapture, response: Response):
+    sample = telemetry(passos=payload.passos)
+
+    try:
+        sample_id = save_sample(payload.simulation_id, sample)
+    except (psycopg.Error, KeyError, ValueError):
+        raise HTTPException(
+            status_code=503,
+            detail="Banco de telemetria indisponivel",
+        ) from None
+
+    response.status_code = 201 if sample_id is not None else 200
+
+    return {
+        "id": sample_id,
+        "simulation_id": payload.simulation_id,
+        "created": sample_id is not None,
+        "telemetry": sample,
+    }
+
+
+@app.get("/api/telemetry/history/{simulation_id}")
+def telemetry_history(
+    simulation_id: UUID,
+    limit: int = Query(default=100, ge=1, le=721),
+):
+    try:
+        samples = list_samples(simulation_id, limit)
+    except (psycopg.Error, KeyError, ValueError):
+        raise HTTPException(
+            status_code=503,
+            detail="Banco de telemetria indisponivel",
+        ) from None
+
+    return {
+        "simulation_id": simulation_id,
+        "count": len(samples),
+        "samples": samples,
     }
