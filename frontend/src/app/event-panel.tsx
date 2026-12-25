@@ -1,4 +1,5 @@
 "use client";
+import { aquaflowFetch } from "./demo-client";
 
 import { useEffect, useState } from "react";
 
@@ -32,7 +33,7 @@ export default function EventPanel({ simulationId, passos }: Props) {
 
     async function carregar() {
       try {
-        const sync = await fetch("/api/events/sync", {
+        const sync = await aquaflowFetch("/api/events/sync", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -44,7 +45,7 @@ export default function EventPanel({ simulationId, passos }: Props) {
 
         if (!sync.ok) throw new Error("Sincronizacao indisponivel");
 
-        const history = await fetch(
+        const history = await aquaflowFetch(
           `/api/events/history?simulation_id=${simulationId}&limit=60`,
           {
             signal: controller.signal,

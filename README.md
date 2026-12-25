@@ -200,3 +200,22 @@ GitHub: https://github.com/GeorgeShug
 
 This project is licensed under the MIT License.
 See the [LICENSE](LICENSE) file for details.
+
+## Public Demo Mode
+
+The browser-based demo runs without FastAPI or PostgreSQL.
+
+From the frontend directory, build and start with:
+
+    NEXT_PUBLIC_AQUAFLOW_DEMO=true npm run build
+    NEXT_PUBLIC_AQUAFLOW_DEMO=true npm run start -- --port 3002
+
+The demo uses temporary, isolated browser data.
+All five backend proxy endpoints are disabled in demo mode.
+
+Local validation confirmed identical telemetry results
+between Python and TypeScript for all 721 supported steps.
+
+The full Docker deployment remains the default operating mode.
+The public demo does not provide durable database persistence
+or simulated fault injection.

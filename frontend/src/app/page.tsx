@@ -1,4 +1,5 @@
 "use client";
+import { aquaflowFetch, MODO_DEMO } from "./demo-client";
 
 import { useEffect, useState } from "react";
 
@@ -47,7 +48,7 @@ export default function Home() {
       let passo = session.passos;
 
       try {
-        const response = await fetch(
+        const response = await aquaflowFetch(
           `/api/telemetry/history?simulation_id=${session.id}&limit=60`,
           { signal: controller.signal, cache: "no-store" },
         );
@@ -87,7 +88,7 @@ export default function Home() {
 
     const controller = new AbortController();
 
-    fetch(`/api/telemetry?passos=${passos}`, {
+    aquaflowFetch(`/api/telemetry?passos=${passos}`, {
       signal: controller.signal,
       cache: "no-store",
     })
@@ -111,7 +112,7 @@ export default function Home() {
           status === "consultando" ? "gravando" : status
         );
 
-        void fetch("/api/telemetry/samples", {
+        void aquaflowFetch("/api/telemetry/samples", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -190,16 +191,16 @@ export default function Home() {
           </div>
 
           <div className="rounded-full border border-cyan-800 bg-cyan-950 px-4 py-2 text-sm text-cyan-300">
-            {atual?.erro ? "API indisponível" : dados ? "Telemetria conectada" : "Consultando API"}
+            {atual?.erro ? "API indisponível" : dados ? (MODO_DEMO ? "Simulação no navegador" : "Telemetria conectada") : "Consultando API"}
           </div>
         </header>
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>AMBIENTE EXCLUSIVAMENTE SIMULADO</span>
+          <span>{MODO_DEMO ? "DEMONSTRAÇÃO PÚBLICA — SEM BANCO DE DADOS" : "AMBIENTE EXCLUSIVAMENTE SIMULADO"}</span>
 
           <span className={persistencia === "indisponivel" ? "text-amber-400" : "text-cyan-300"}>
             {persistencia === "salva"
-              ? "PERSISTÊNCIA ATIVA"
+              ? (MODO_DEMO ? "HISTÓRICO TEMPORÁRIO" : "PERSISTÊNCIA ATIVA")
               : persistencia === "indisponivel"
                 ? "PERSISTÊNCIA INDISPONÍVEL"
                 : "CONECTANDO HISTÓRICO"}
