@@ -13,7 +13,7 @@ from processo import CAPACIDADE, VAZAO_ENTRADA, VAZAO_SAIDA
 app = FastAPI(
     title="AquaFlow Industrial Lab",
     description="API educacional de telemetria industrial",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 

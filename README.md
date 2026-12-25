@@ -16,6 +16,10 @@ Developed by George Shug Sakihama.
 
 ![AquaFlow Dashboard](docs/images/dashboard-operation.png)
 
+### Industrial Alarms and Events
+
+![AquaFlow Event History](docs/images/dashboard-events-v040.png)
+
 ## Overview
 
 AquaFlow combines industrial process simulation, automatic
@@ -191,3 +195,8 @@ George Shug Sakihama
 Industrial Automation and Software Development.
 
 GitHub: https://github.com/GeorgeShug
+
+## License
+
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
