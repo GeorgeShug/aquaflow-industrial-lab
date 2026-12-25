@@ -1,4 +1,11 @@
 export async function GET(request: Request) {
+    if (process.env.NEXT_PUBLIC_AQUAFLOW_DEMO === "true") {
+      return Response.json(
+        { error: "Demo mode: API disabled" },
+        { status: 404 }
+      );
+    }
+
   const passos =
     new URL(request.url).searchParams.get("passos") ?? "0";
 
