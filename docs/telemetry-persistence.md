@@ -79,7 +79,7 @@ has also been validated locally.
 
 ## Limitations
 
-Dashboard persistence integration is a future step.
+Dashboard persistence integration is implemented.
 The current persistence API is intended exclusively
 for a local educational simulation.
 
@@ -89,3 +89,27 @@ security controls.
 
 Do not remove the database volume if you wish to
 preserve your stored telemetry.
+
+## Dashboard Integration
+
+- Automatic telemetry storage through the REST API.
+- Unique simulation sessions identified by UUID.
+- Browser session recovery using localStorage.
+- Historical chart limited to the latest 60 samples.
+- Independent telemetry and persistence status indicators.
+- Database outage recovery without restarting the application.
+
+## Manual Integration Validation
+
+- [x] Telemetry storage during simulation.
+- [x] Historical recovery after browser reload.
+- [x] Isolation between simulation sessions.
+- [x] Graceful degradation during database outages.
+- [x] Persistence recovery after database restart.
+
+## Current Limitations
+
+- Samples missed during database outages are not automatically retried.
+- Database storage grows across simulation sessions.
+- Automatic data retention policies are not implemented.
+- Automated PostgreSQL integration tests remain future work.
