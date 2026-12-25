@@ -356,7 +356,7 @@ export default function Home() {
         )}
 
         <footer className="flex flex-wrap justify-between border-t border-slate-700 py-4 text-xs text-slate-400">
-          <span>AquaFlow Industrial Lab · v0.3.0</span>
+          <span>AquaFlow Industrial Lab · v0.4.0</span>
           <span>George Shug Sakihama · Projeto educacional</span>
         </footer>
       </div>
