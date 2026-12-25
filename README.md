@@ -1,72 +1,173 @@
-# AquaFlow — Industrial Automation Lab
+# AquaFlow - Industrial Automation Lab
 
-Projeto educacional de Automação Industrial e integração OT/IT,
-desenvolvido por George Shug Sakihama.
+![CI](https://github.com/GeorgeShug/aquaflow-industrial-lab/actions/workflows/ci.yml/badge.svg?branch=main)
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
+![Simulation](https://img.shields.io/badge/Environment-Simulation-orange)
 
-## Objetivos
+Educational industrial process simulator and SCADA-inspired
+monitoring platform focused on industrial automation
+and OT/IT integration.
 
-- Estudar instrumentação industrial.
-- Simular processos de vazão e nível.
-- Compreender comandos, estados e intertravamentos.
-- Evoluir para CLP virtual, comunicação industrial e SCADA.
+Developed by George Shug Sakihama.
 
-## Primeira versão
+## Dashboard Preview
 
-- Reservatório virtual de 100 litros.
-- Simulação do balanço de vazão.
-- Controle manual da bomba.
-- Comandos de partida e parada.
-- Alarme e bloqueio por nível alto.
-- Reset condicionado ao nível do reservatório.
+![AquaFlow Dashboard](docs/images/dashboard-operation.png)
 
-## Executar
+## Overview
 
-Python 3.12, sem dependências externas.
+AquaFlow combines industrial process simulation, automatic
+control, REST telemetry and a web-based supervisory dashboard.
+
+## Features
+
+- Virtual 100-liter reservoir.
+- Flow and level simulation.
+- Automatic pump control with hysteresis.
+- Critical level alarm and interlock.
+- Conditional reset.
+- REST telemetry API.
+- SCADA-inspired web dashboard.
+- Dynamic process visualization.
+- Level trend chart with recent telemetry samples.
+- Automated backend tests.
+- Continuous Integration with GitHub Actions.
+
+## Architecture
+
+    Next.js Supervisory Dashboard
+                |
+        Next.js API Route
+                |
+         FastAPI REST API
+                |
+        Automatic Controller
+                |
+      Virtual Industrial Process
+
+## Process Parameters
+
+| Parameter | Value |
+| --- | --- |
+| Reservoir capacity | 100 L |
+| Automatic pump start | 30% |
+| Automatic pump stop | 80% |
+| Critical level interlock | 95% |
+| Virtual sampling interval | 10 seconds |
+| Validated automatic cycle | 15 minutes |
+
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Backend | Python, FastAPI |
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Communication | REST API, JSON |
+| Testing | unittest, ESLint |
+| CI | GitHub Actions |
+| Development | Linux, WSL2, Git |
+
+## Getting Started
+
+### Requirements
+
+- Python 3.12
+- Node.js 24
+- Git
+
+### Clone the repository
+
+    git clone https://github.com/GeorgeShug/aquaflow-industrial-lab.git
+    cd aquaflow-industrial-lab
+
+### Start the backend
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    python -m uvicorn api:app --port 8001
+
+API documentation: http://localhost:8001/docs
+
+### Start the frontend
+
+In another terminal, from the repository root:
+
+    cd frontend
+    npm ci
+    npm run dev
+
+Dashboard: http://localhost:3000
+
+The frontend supports the optional AQUAFLOW_API_URL
+environment variable, defaulting to http://127.0.0.1:8001.
+
+## Command-Line Simulations
 
     python3 simulador.py
     python3 controle.py
-
-## Próximas etapas
-
-- Controle automático.
-- Testes automatizados.
-- Lógica Ladder e Structured Text.
-- API de telemetria.
-- Dashboard SCADA.
-- Modbus TCP e MQTT em ambiente simulado.
-
-## Segurança
-
-Todos os parâmetros são fictícios e educacionais.
-O projeto não controla equipamentos reais nem substitui
-sistemas industriais de proteção e segurança.
-
-## Controle automatico v2
-
-- Controlador orientado a objetos.
-- Histerese entre 30% e 80%.
-- Intertravamento por nivel critico de 95%.
-- Reset condicionado ao nivel.
-- Modelo fisico de reservatorio de 100 litros.
-- Vazoes de entrada e saida em litros por minuto.
-- Amostragem virtual de 10 segundos.
-- Correcao de imprecisoes numericas.
-- Nove testes automatizados aprovados.
-
-### Executar o controle automatico
-
     python3 controle_auto.py
 
-### Executar os testes
+## Automated Validation
 
-    python3 -m unittest -v
+Backend tests, from the repository root:
 
-### Validacao do ciclo automatico
+    python -m unittest discover -v
 
-- 120 ciclos em 20 minutos simulados.
-- Partida aos 30%.
-- Parada aos 80%.
-- Ciclo completo de 15 minutos.
+Frontend validation:
 
-Simulacao exclusivamente educacional, sem conexao
-com equipamentos industriais reais.
+    cd frontend
+    npm run lint
+    npm run build
+
+- 16 backend tests passed.
+- ESLint validation passed.
+- Production build passed.
+- GitHub Actions validation passed.
+
+## Roadmap
+
+- [x] Physical process simulation
+- [x] Manual pump control
+- [x] Automatic pump control
+- [x] Alarm and interlock logic
+- [x] REST telemetry API
+- [x] Supervisory dashboard
+- [x] Automated backend tests
+- [x] Continuous Integration
+- [ ] Persistent telemetry history and advanced trend charts
+- [ ] Alarm and event history
+- [ ] Database persistence
+- [ ] Docker Compose
+- [ ] Virtual PLC integration
+- [ ] Ladder and Structured Text
+- [ ] Modbus TCP
+- [ ] MQTT communication
+
+## Sobre o Projeto
+
+O AquaFlow e um laboratorio educacional de Automacao
+Industrial e integracao OT/IT.
+
+O projeto integra conhecimentos de instrumentacao,
+controle de processos, programacao, supervisao industrial,
+testes automatizados e engenharia de software.
+
+## Safety Notice
+
+This project operates exclusively in a simulated
+educational environment.
+
+It does not control physical industrial equipment
+and must not replace industrial safety systems.
+
+## Author
+
+George Shug Sakihama
+
+Industrial Automation and Software Development.
+
+GitHub: https://github.com/GeorgeShug
