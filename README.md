@@ -35,6 +35,7 @@ control, REST telemetry and a web-based supervisory dashboard.
 - Dynamic process visualization.
 - Level trend chart with recent telemetry samples.
 - Automated backend tests.
+- Automated integration tests with a real PostgreSQL database.
 - Continuous Integration with GitHub Actions.
 
 ## Architecture
@@ -129,7 +130,7 @@ Frontend validation:
     npm run lint
     npm run build
 
-- 27 backend tests passed.
+- 27 backend tests and 4 PostgreSQL integration tests passed locally.
 - ESLint validation passed.
 - Production build passed.
 - GitHub Actions validation passed.
@@ -143,6 +144,7 @@ Frontend validation:
 - [x] REST telemetry API
 - [x] Supervisory dashboard
 - [x] Automated backend tests
+- [x] Automated PostgreSQL integration tests
 - [x] Continuous Integration
 - [ ] Advanced trend charts
 - [ ] Alarm and event history

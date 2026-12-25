@@ -112,4 +112,54 @@ preserve your stored telemetry.
 - Samples missed during database outages are not automatically retried.
 - Database storage grows across simulation sessions.
 - Automatic data retention policies are not implemented.
-- Automated PostgreSQL integration tests remain future work.
+
+## Automated PostgreSQL Integration Tests
+
+A dedicated Docker Compose configuration provides an
+isolated PostgreSQL test database on port 5434.
+
+The test environment uses temporary storage and does not
+share the main database volume.
+
+Automated integration coverage includes:
+
+- Real telemetry insertion and retrieval.
+- Duplicate prevention.
+- Historical ordering and result limits.
+- Simulation session isolation.
+
+The integration suite is enabled explicitly through
+AQUAFLOW_RUN_DB_TESTS=1 and requires the dedicated
+aquaflow_test database.
+
+GitHub Actions includes a separate PostgreSQL integration
+job that starts the database, applies the SQL migration,
+runs the tests and removes the test environment.
+
+### Running Integration Tests Locally
+
+Activate the Python virtual environment and start
+the dedicated test database:
+
+    sudo docker compose -p aquaflow-test -f compose.test.yml up -d --wait
+
+Apply the database migration:
+
+    sudo docker compose -p aquaflow-test -f compose.test.yml exec -T db-test psql -U aquaflow_test -d aquaflow_test -v ON_ERROR_STOP=1 < database/migrations/001_create_telemetry_samples.sql
+
+Run the integration tests:
+
+    AQUAFLOW_RUN_DB_TESTS=1 \
+    AQUAFLOW_DB_HOST=127.0.0.1 \
+    AQUAFLOW_DB_PORT=5434 \
+    AQUAFLOW_DB_NAME=aquaflow_test \
+    AQUAFLOW_DB_USER=aquaflow_test \
+    AQUAFLOW_DB_PASSWORD=aquaflow_test_local \
+    python -m unittest test_postgresql_integration -v
+
+Remove the temporary test environment:
+
+    sudo docker compose -p aquaflow-test -f compose.test.yml down
+
+The default test command skips database integration
+tests unless explicitly enabled.
