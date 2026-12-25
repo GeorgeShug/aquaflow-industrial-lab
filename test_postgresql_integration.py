@@ -90,3 +90,82 @@ class TestPostgreSQLIntegration(unittest.TestCase):
         self.assertEqual(second["count"], 1)
         self.assertEqual(first["samples"][0]["tempo_s"], 0)
         self.assertEqual(second["samples"][0]["tempo_s"], 120)
+
+    def test_event_sync_idempotence(self):
+        payload = {
+            "simulation_id": self.session,
+            "passos": 42,
+        }
+
+        first = self.client.post("/api/events/sync", json=payload)
+        second = self.client.post("/api/events/sync", json=payload)
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(first.json()["created_count"], 2)
+
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.json()["created_count"], 0)
+
+        history = self.client.get(
+            f"/api/events/history/{self.session}"
+        )
+
+        self.assertEqual(history.status_code, 200)
+        self.assertEqual(history.json()["count"], 2)
+
+    def test_event_history_limit_and_isolation(self):
+        other = str(uuid4())
+
+        response = self.client.post(
+            "/api/events/sync",
+            json={"simulation_id": self.session, "passos": 42},
+        )
+        self.assertEqual(response.status_code, 201)
+
+        response = self.client.post(
+            "/api/events/sync",
+            json={"simulation_id": other, "passos": 12},
+        )
+        self.assertEqual(response.status_code, 201)
+
+        history = self.client.get(
+            f"/api/events/history/{self.session}",
+            params={"limit": 1},
+        )
+
+        self.assertEqual(history.json()["count"], 1)
+        self.assertEqual(
+            history.json()["events"][0]["codigo"],
+            "PUMP_STOPPED",
+        )
+
+        history_other = self.client.get(
+            f"/api/events/history/{other}"
+        )
+
+        self.assertEqual(history_other.json()["count"], 1)
+        self.assertEqual(
+            history_other.json()["events"][0]["codigo"],
+            "PUMP_STARTED",
+        )
+
+    def test_event_incremental_sync(self):
+        for step in (12, 42):
+            response = self.client.post(
+                "/api/events/sync",
+                json={
+                    "simulation_id": self.session,
+                    "passos": step,
+                },
+            )
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(response.json()["created_count"], 1)
+
+        history = self.client.get(
+            f"/api/events/history/{self.session}"
+        )
+
+        self.assertEqual(
+            [e["tempo_s"] for e in history.json()["events"]],
+            [120, 420],
+        )

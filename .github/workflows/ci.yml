@@ -79,11 +79,12 @@ jobs:
       - name: Start test database
         run: docker compose -p aquaflow-test -f compose.test.yml up -d --wait
 
-      - name: Apply database migration
+      - name: Apply database migrations
         run: |
           docker compose -p aquaflow-test -f compose.test.yml exec -T db-test \
             psql -U aquaflow_test -d aquaflow_test -v ON_ERROR_STOP=1 \
             < database/migrations/001_create_telemetry_samples.sql
+          docker compose -p aquaflow-test -f compose.test.yml exec -T db-test psql -U aquaflow_test -d aquaflow_test -v ON_ERROR_STOP=1 < database/migrations/002_create_industrial_events.sql
 
       - name: Run PostgreSQL integration tests
         env:

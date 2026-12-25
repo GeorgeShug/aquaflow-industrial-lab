@@ -4,7 +4,10 @@ import psycopg
 from fastapi import FastAPI, Query, HTTPException, Response
 from pydantic import BaseModel, Field
 from telemetry_repository import save_sample, list_samples
+from event_repository import save_events, get_event_history
 from controlador import Controlador
+from eventos import Evento, capturar_estado, detectar_eventos
+from dataclasses import asdict
 from processo import CAPACIDADE, VAZAO_ENTRADA, VAZAO_SAIDA
 
 app = FastAPI(
@@ -90,4 +93,73 @@ def telemetry_history(
         "simulation_id": simulation_id,
         "count": len(samples),
         "samples": samples,
+    }
+
+
+@app.get("/api/events")
+def events(passos: int = Query(default=0, ge=0, le=720)):
+    c = Controlador()
+    historico = []
+
+    for _ in range(passos):
+        anterior = capturar_estado(c)
+        c.passo()
+        atual = capturar_estado(c)
+
+        historico.extend(
+            detectar_eventos(anterior, atual)
+        )
+
+    return {
+        "tempo_s": c.tempo,
+        "count": len(historico),
+        "events": [asdict(evento) for evento in historico],
+        "simulacao": True,
+    }
+
+
+@app.post("/api/events/sync")
+def sync_events(payload: TelemetryCapture, response: Response):
+    resultado = events(passos=payload.passos)
+
+    registros = [
+        Evento(**item)
+        for item in resultado["events"]
+    ]
+
+    try:
+        created = save_events(payload.simulation_id, registros)
+    except (psycopg.Error, KeyError, ValueError):
+        raise HTTPException(
+            status_code=503,
+            detail="Banco de eventos indisponivel",
+        ) from None
+
+    response.status_code = 201 if created else 200
+
+    return {
+        "simulation_id": payload.simulation_id,
+        "tempo_s": resultado["tempo_s"],
+        "count": len(registros),
+        "created_count": created,
+    }
+
+
+@app.get("/api/events/history/{simulation_id}")
+def event_history(
+    simulation_id: UUID,
+    limit: int = Query(default=100, ge=1, le=500),
+):
+    try:
+        registros = get_event_history(simulation_id, limit)
+    except (psycopg.Error, KeyError, ValueError):
+        raise HTTPException(
+            status_code=503,
+            detail="Banco de eventos indisponivel",
+        ) from None
+
+    return {
+        "simulation_id": simulation_id,
+        "count": len(registros),
+        "events": registros,
     }
